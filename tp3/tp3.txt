@@ -3,11 +3,34 @@ FROM client
 WHERE prenom = 'Muriel'
 AND password = SHA1('test11');
 
+id	prenom	nom	ville
+11	Muriel	Dupuis	Paris
 
 2- SELECT nom
 FROM commande_ligne
 GROUP BY nom
 HAVING COUNT(DISTINCT commande_id) > 1;
+
+nom
+Produit 00
+Produit 07
+Produit 12
+Produit 2E
+Produit 3C
+Produit 52
+Produit 67
+Produit 6D
+Produit 78
+Produit 8A
+Produit 93
+Produit 95
+Produit C4
+Produit D6
+Produit D9
+Produit DD
+Produit DE
+Produit E1
+Produit FC
 
 3-SELECT
     nom,
@@ -16,10 +39,39 @@ FROM commande_ligne
 GROUP BY nom
 HAVING COUNT(DISTINCT commande_id) > 1;
 
+Produit	Commandes
+Produit 00	5, 14
+Produit 07	4, 10
+Produit 12	12, 18
+Produit 2E	16, 46
+Produit 3C	31, 36
+Produit 52	15, 42
+Produit 67	15, 17, 26
+Produit 6D	23, 29, 40, 41
+Produit 78	2, 4
+Produit 8A	23, 41
+Produit 93	28, 47
+Produit 95	22, 32
+Produit C4	20, 46
+Produit D6	7, 33
+Produit D9	3, 7
+Produit DD	20, 25
+Produit DE	32, 48
+Produit E1	6, 22
+Produit FC	10, 21
+
 4-UPDATE commande_ligne
 SET prix_total = quantite * prix_unitaire;
 
+SELECT *
+FROM commande_ligne;
 
+id	commande_id	nom	quantite	prix_unitaire	prix_total
+1	1	Produit 19	3	49.57	148.71
+2	1	Produit 92	4	81.24	324.96
+3	1	Produit 68	2	17.48	34.96
+4	2	Produit 53	4	83.69	334.76
+5	2	Produit 78	6	5.99	35.94
 
 5-SELECT
     c.id AS commande_id,
@@ -39,6 +91,18 @@ GROUP BY
     cl.nom
 ORDER BY c.id;
 
+id_commande	date_achat	prénom	nom	montant_total
+1	2019-01-01	Arnaude	Vallee	508.63
+2	2019-01-03	Gustave	Collin	370.70
+3	2019-01-04	Muriel	Dupuis	132.37
+4	2019-01-07	Olivier	Riou	2090.18
+5	2019-01-08	Patrick	Saunier	954.22
+6	2019-01-09	Lucas	Jung	764.37
+7	2019-01-10	Valentin	Vespasien	1111.64
+8	2019-01-11	Lucas	Jung	1000.08
+9	2019-01-11	Christiane	Riou	1129.30
+10	2019-01-13	Fabrice	Foucher	1063.17
+
 
 6-UPDATE commande c
 SET cache_prix_total = (
@@ -47,6 +111,17 @@ SET cache_prix_total = (
     WHERE l.commande_id = c.id
 );
 
+SELECT id, date_achat, cache_prix_total
+FROM commande
+ORDER BY id;
+
+id	date_achat	cache_prix_total
+1	2019-01-01	508.63
+2	2019-01-03	370.70
+3	2019-01-04	132.37
+4	2019-01-07	2090.18
+5	2019-01-08	954.22
+
 
 7-SELECT
     DATE_FORMAT(date_achat, '%Y-%m') AS mois,
@@ -54,6 +129,11 @@ SET cache_prix_total = (
 FROM commande
 GROUP BY DATE_FORMAT(date_achat, '%Y-%m')
 ORDER BY mois;
+
+mois	montant_global
+2019-01	21259.57 €
+2019-02	18616.68 €
+
 8-SELECT
     cl.id,
     cl.prenom,
@@ -66,6 +146,17 @@ GROUP BY cl.id, cl.prenom, cl.nom
 ORDER BY montant_total DESC
 LIMIT 10;
 
+Client	Prénom	Nom	Montant total
+2	Valentin	Vespasien	5988.18 €
+17	Patrick	Saunier	3695.36 €
+3	Gustave	Collin	3625.17 €
+6	Olivier	Riou	3313.50 €
+7	Lucas	Jung	3108.41 €
+12	Christiane	Riou	2886.40 €
+9	Manon	Durand	2241.08 €
+8	Maurice	Huet	2182.06 €
+15	Maris	Buisson	2064.99 €
+13	Jacinthe	Langlois	1942.59 €
 
 9-SELECT
     date_achat,
@@ -73,8 +164,54 @@ LIMIT 10;
 FROM commande
 GROUP BY date_achat
 ORDER BY date_achat;
+
+Date	Montant total
+2019-01-01	508.63 €
+2019-01-03	370.70 €
+2019-01-04	132.37 €
+2019-01-07	2090.18 €
+2019-01-08	954.22 €
+2019-01-09	764.37 €
+2019-01-10	1111.64 €
+2019-01-11	2129.38 €
+2019-01-13	1063.17 €
+2019-01-14	97.00 €
+2019-01-15	482.45 €
+2019-01-16	1675.26 €
+2019-01-17	1646.31 €
+2019-01-18	136.40 €
+2019-01-19	1285.81 €
+2019-01-20	1061.92 €
+2019-01-21	907.20 €
+2019-01-22	1169.15 €
+2019-01-23	510.07 €
+2019-01-25	1928.59 €
+2019-01-27	995.76 €
+2019-01-29	238.99 €
+2019-02-01	472.82 €
+2019-02-02	1146.81 €
+2019-02-03	673.65 €
+2019-02-04	1255.08 €
+2019-02-05	866.04 €
+2019-02-06	700.96 €
+2019-02-07	441.85 €
+2019-02-08	903.88 €
+2019-02-09	739.98 €
+2019-02-10	567.13 €
+2019-02-11	1398.06 €
+2019-02-12	1429.16 €
+2019-02-13	719.54 €
+2019-02-14	620.68 €
+2019-02-15	1321.91 €
+2019-02-16	592.32 €
+2019-02-17	1518.11 €
+2019-02-18	611.52 €
+2019-02-19	2637.18 €
+
 10-ALTER TABLE commande
 ADD category TINYINT UNSIGNED;
+
+
 
 11-UPDATE commande
 SET category = CASE
@@ -84,6 +221,16 @@ SET category = CASE
     ELSE 4
 END;
 
+SELECT id, cache_prix_total, category
+FROM commande
+ORDER BY id;
+
+Catégorie	Nombre de commandes
+1	6
+2	7
+3	19
+4	16
+Total	48
 
 12-CREATE TABLE commande_category (
     id INT UNSIGNED NOT NULL,
@@ -99,7 +246,14 @@ VALUES
 (3, 'Entre 500 et 1000 euros'),
 (4, 'Supérieur à 1000 euros');
 
+SELECT *
+FROM commande_category;
 
+id	description
+1	Commande inférieure à 200 euros
+2	Commande entre 200 et 500 euros
+3	Commande entre 500 et 1000 euros
+4	Commande supérieure à 1000 euros
 
 14-DELETE FROM commande_ligne
 WHERE commande_id IN (
@@ -107,5 +261,6 @@ WHERE commande_id IN (
     FROM commande
     WHERE date_achat < '2019-02-01'
 );
+
 DELETE FROM commande
 WHERE date_achat < '2019-02-01';
