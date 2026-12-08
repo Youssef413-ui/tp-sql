@@ -1,0 +1,113 @@
+1- SELECT *
+FROM client
+WHERE prenom = 'Muriel'
+AND password = SHA1('test11');
+
+id	prenom	nom	email	ville
+11	Muriel	Dupuis	muriel@example.com	Paris
+
+2- SELECT nom
+FROM commande_ligne
+GROUP BY nom
+HAVING COUNT(DISTINCT commande_id) > 1;
+
+3-SELECT
+    nom,
+    GROUP_CONCAT(DISTINCT commande_id ORDER BY commande_id) AS commandes
+FROM commande_ligne
+GROUP BY nom
+HAVING COUNT(DISTINCT commande_id) > 1;
+
+4-UPDATE commande_ligne
+SET prix_total = quantite * prix_unitaire;
+
+
+
+5-SELECT
+    c.id AS commande_id,
+    c.date_achat,
+    cl.prenom,
+    cl.nom,
+    SUM(l.prix_total) AS montant_total
+FROM commande c
+INNER JOIN client cl
+    ON c.client_id = cl.id
+INNER JOIN commande_ligne l
+    ON c.id = l.commande_id
+GROUP BY
+    c.id,
+    c.date_achat,
+    cl.prenom,
+    cl.nom
+ORDER BY c.id;
+
+
+6-UPDATE commande c
+SET cache_prix_total = (
+    SELECT SUM(l.prix_total)
+    FROM commande_ligne l
+    WHERE l.commande_id = c.id
+);
+
+
+7-SELECT
+    DATE_FORMAT(date_achat, '%Y-%m') AS mois,
+    SUM(cache_prix_total) AS montant_global
+FROM commande
+GROUP BY DATE_FORMAT(date_achat, '%Y-%m')
+ORDER BY mois;
+8-SELECT
+    cl.id,
+    cl.prenom,
+    cl.nom,
+    SUM(c.cache_prix_total) AS montant_total
+FROM client cl
+INNER JOIN commande c
+    ON cl.id = c.client_id
+GROUP BY cl.id, cl.prenom, cl.nom
+ORDER BY montant_total DESC
+LIMIT 10;
+
+
+9-SELECT
+    date_achat,
+    SUM(cache_prix_total) AS montant_total
+FROM commande
+GROUP BY date_achat
+ORDER BY date_achat;
+10-ALTER TABLE commande
+ADD category TINYINT UNSIGNED;
+
+11-UPDATE commande
+SET category = CASE
+    WHEN cache_prix_total < 200 THEN 1
+    WHEN cache_prix_total < 500 THEN 2
+    WHEN cache_prix_total <= 1000 THEN 3
+    ELSE 4
+END;
+
+
+12-CREATE TABLE commande_category (
+    id INT UNSIGNED NOT NULL,
+    nom VARCHAR(255) NOT NULL,
+    PRIMARY KEY (id)
+);
+
+
+13-INSERT INTO commande_category (id, nom)
+VALUES
+(1, 'Moins de 200 euros'),
+(2, 'Entre 200 et 500 euros'),
+(3, 'Entre 500 et 1000 euros'),
+(4, 'Supérieur à 1000 euros');
+
+
+
+14-DELETE FROM commande_ligne
+WHERE commande_id IN (
+    SELECT id
+    FROM commande
+    WHERE date_achat < '2019-02-01'
+);
+DELETE FROM commande
+WHERE date_achat < '2019-02-01';

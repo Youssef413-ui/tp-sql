@@ -1,0 +1,220 @@
+1- SELECT ville_nom_reel, ville_population_2012
+FROM villes_france_free
+ORDER BY ville_population_2012 DESC
+LIMIT 10;
+
+Ville	Population 2012
+Paris	2 211 000
+Marseille	851 400
+Lyon	474 900
+Toulouse	439 600
+Nice	344 900
+Nantes	283 300
+Strasbourg	272 100
+Montpellier	253 000
+Bordeaux	235 900
+Lille	225 800
+
+2- SELECT ville_nom_reel, ville_surface
+FROM villes_france_free
+ORDER BY ville_surface ASC
+LIMIT 50;
+
+Ville	Superficie (km²)
+Castelmoron-d'Albret	0.04
+Plessix-Balisson	0.08
+Vaudherland	0.09
+Lannoy	0.18
+Mallièvre	0.20
+Saint-Antoine	0.20
+La Ferrière-sur-Risle	0.24
+Sainte-Marie	0.28
+Bourg-le-Roi	0.36
+Mont-Louis	0.39
+Le Catelet	0.41
+Riverie	0.42
+La Roche-Bernard	0.43
+Châtelaudren	0.46
+Moncontour	0.48
+Sainte-Foy-la-Grande	0.51
+Thuy	0.53
+Monpazier	0.53
+Saint-Laurent-sur-Saône	0.53
+Sassis	0.53
+Vieux-Port	0.57
+Bécherel	0.57
+Saint-Jean-de-Losne	0.58
+Mont-Dauphin	0.58
+Fays-la-Chapelle	0.58
+Barfleur	0.60
+Île-de-Sein	0.60
+Saint-Thiébault	0.61
+Neufvillage	0.61
+Le Mêle-sur-Sarthe	0.62
+Schirrhoffen	0.63
+La Walck	0.68
+La Loge	0.68
+Le Pré-Saint-Gervais	0.70
+Armenteule	0.71
+Sainte-Ruffine	0.71
+Couptrain	0.71
+Margency	0.72
+Noës-près-Troyes	0.73
+Île-Molène	0.75
+Lugagnan	0.75
+Chêne-Sec	0.76
+Gouzangrez	0.77
+Piazzali	0.78
+Saint-Pantaléon	0.78
+Château-Verdun	0.79
+Estarvielle	0.82
+Trébons-de-Luchon	0.83
+Bourg-sous-Châtelet	0.84
+Locquénolé	0.85
+
+3- SELECT departement_code, departement_nom
+FROM departement
+WHERE departement_code LIKE '97%';
+
+Code	Département
+976	Mayotte
+971	Guadeloupe
+973	Guyane
+972	Martinique
+974	Réunion
+
+4-SELECT
+    v.ville_nom_reel,
+    v.ville_population_2012,
+    d.departement_nom
+FROM villes_france_free v
+INNER JOIN departement d
+    ON v.ville_departement = d.departement_code
+ORDER BY v.ville_population_2012 DESC
+LIMIT 10;
+
+Ville	Population	Département
+Paris	2 211 000	Paris
+Marseille	851 400	Bouches-du-Rhône
+Lyon	474 900	Rhône
+Toulouse	439 600	Haute-Garonne
+Nice	344 900	Alpes-Maritimes
+Nantes	283 300	Loire-Atlantique
+Strasbourg	272 100	Bas-Rhin
+Montpellier	253 000	Hérault
+Bordeaux	235 900	Gironde
+Lille	225 800	Nord
+
+5-SELECT
+    d.departement_nom,
+    d.departement_code,
+    COUNT(v.ville_id) AS nombre_communes
+FROM departement d
+INNER JOIN villes_france_free v
+    ON d.departement_code = v.ville_departement
+GROUP BY d.departement_code, d.departement_nom
+ORDER BY nombre_communes DESC;
+
+Département	Code	Nombre de communes
+Pas-de-Calais	62	895
+Aisne	02	816
+Somme	80	782
+Seine-Maritime	76	745
+Moselle	57	730
+Calvados	14	706
+Côte-d'Or	21	706
+Oise	60	693
+Eure	27	675
+Nord	59	650
+Marne	51	620
+Manche	50	601
+Doubs	25	594
+Meurthe-et-Moselle	54	594
+Haute-Garonne	31	589
+
+6-SELECT
+    d.departement_nom,
+    d.departement_code,
+    SUM(v.ville_surface) AS superficie_totale
+FROM departement d
+INNER JOIN villes_france_free v
+    ON d.departement_code = v.ville_departement
+GROUP BY d.departement_code, d.departement_nom
+ORDER BY superficie_totale DESC
+LIMIT 10;
+
+Département	Code	Superficie (km²)
+Guyane	973	83 531.00
+Gironde	33	9 975.59
+Landes	40	9 242.60
+Dordogne	24	9 060.01
+Côte-d'Or	21	8 763.21
+Aveyron	12	8 735.12
+Saône-et-Loire	71	8 574.69
+Marne	51	8 161.58
+Puy-de-Dôme	63	7 969.66
+Pyrénées-Atlantiques	64	7 633.33
+
+7-
+SELECT COUNT(*) AS nombre_villes
+FROM villes_france_free
+WHERE ville_nom LIKE 'SAINT%';
+
+4 260 villes
+
+8-SELECT
+    ville_nom_reel,
+    COUNT(*) AS nombre_utilisations
+FROM villes_france_free
+GROUP BY ville_nom_reel
+HAVING COUNT(*) > 1
+ORDER BY nombre_utilisations DESC;
+
+Nom de ville	Nombre d'utilisations
+Sainte-Colombe	14
+Saint-Sauveur	12
+Beaulieu	11
+Sainte-Marie	11
+Le Pin	10
+Saint-Aubin	10
+Saint-Loup	10
+Saint-Rémy	10
+Saint-Sulpice	10
+Beaumont	9
+Saint-Christophe	9
+Saint-Hilaire	9
+Saint-Marcel	9
+Saint-Michel	9
+Saint-Médard	9
+
+9-SELECT ville_nom_reel, ville_surface
+FROM villes_france_free
+WHERE ville_surface > (
+    SELECT AVG(ville_surface)
+    FROM villes_france_free
+);
+ville_nom_reel	ville_surface
+Maripasoula	18360.00
+Regina	12130.00
+Camopi	10030.00
+Mana	6332.00
+Saint-Élie	5680.00
+Saint-Laurent-du-Maroni	4830.00
+Saul	4475.00
+Roura	3902.00
+Iracoubo	2762.00
+Papaichton	2628.00
+
+10-SELECT
+    d.departement_nom,
+    d.departement_code,
+    SUM(v.ville_population_2012) AS population_totale
+FROM departement d
+INNER JOIN villes_france_free v
+    ON d.departement_code = v.ville_departement
+GROUP BY d.departement_code, d.departement_nom
+HAVING SUM(v.ville_population_2012) > 2000000
+ORDER BY population_totale DESC;
+Département	Code	Population totale
+Nord	59	2 565 600
+Paris	75	2 211 000
