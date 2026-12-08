@@ -3,8 +3,6 @@ FROM client
 WHERE prenom = 'Muriel'
 AND password = SHA1('test11');
 
-id	prenom	nom	email	ville
-11	Muriel	Dupuis	muriel@example.com	Paris
 
 2- SELECT nom
 FROM commande_ligne
